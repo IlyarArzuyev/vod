@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>DocFlow Ultimate Cloud v2.0</title>
+    <title>DocFlow Ultimate Pro Mobile</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -18,203 +18,210 @@
             --text: #f8fafc; --text-dim: #94a3b8;
             --border: rgba(255, 255, 255, 0.08);
             --success: #10b981; --warning: #f59e0b; --error: #ef4444;
-            --glass: rgba(22, 29, 47, 0.8);
         }
 
-        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.2s ease; }
-        body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow: hidden; }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: background 0.2s, transform 0.2s; }
+        body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* Sidebar */
-        .sidebar { width: 280px; background: var(--sidebar); height: 100vh; display: flex; flex-direction: column; padding: 25px; border-right: 1px solid var(--border); z-index: 1000; }
-        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; padding: 30px; position: relative; }
+        /* Mobile Header & Burger */
+        .mobile-header { display: none; height: 60px; background: var(--sidebar); padding: 0 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); z-index: 1100; }
+        .burger-btn { background: none; border: none; color: white; cursor: pointer; padding: 5px; }
+
+        /* Sidebar Layout */
+        .app-container { display: flex; flex: 1; height: calc(100vh - 60px); position: relative; }
+        .sidebar { width: 280px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 25px; z-index: 1000; transition: left 0.3s ease; }
+        .main-wrapper { flex: 1; overflow-y: auto; padding: 25px; position: relative; -webkit-overflow-scrolling: touch; }
+
+        @media (max-width: 1024px) {
+            .mobile-header { display: flex; }
+            .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; }
+            .sidebar.open { left: 0; }
+            .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 900; backdrop-filter: blur(4px); }
+            .overlay.active { display: block; }
+        }
 
         /* Cards & UI */
-        .card { background: var(--card); border-radius: 20px; padding: 24px; margin-bottom: 20px; border: 1px solid var(--border); position: relative; }
-        .card:hover { border-color: var(--p); }
+        .card { background: var(--card); border-radius: 18px; padding: 20px; border: 1px solid var(--border); margin-bottom: 15px; }
+        input, select, textarea { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: white; margin-top: 5px; outline: none; font-size: 16px; /* Prevents iOS zoom on input */ }
         
-        input, select, textarea { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; color: white; margin-top: 8px; outline: none; font-size: 14px; }
-        input:focus { border-color: var(--p); }
+        .btn { background: var(--p); color: white; border: none; padding: 12px 18px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-sm { padding: 8px 12px; font-size: 12px; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); }
 
-        .btn { background: var(--p); color: white; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn:hover { background: var(--p-dark); transform: translateY(-1px); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-        .btn-sm { padding: 8px 14px; font-size: 12px; }
+        /* Navigation */
+        .nav-item { padding: 12px 16px; border-radius: 12px; color: var(--text-dim); margin-bottom: 5px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .nav-item.active { background: var(--p); color: white; }
 
-        /* Statuses */
-        .badge { padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        /* Analytics & Responsive Grid */
+        .analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 25px; }
+        @media (max-width: 768px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+        /* Chat Window - Mobile Optimized */
+        #chatOverlay { position: fixed; right: 20px; bottom: 20px; width: 350px; height: 500px; background: var(--card); border: 1px solid var(--p); border-radius: 20px; display: none; flex-direction: column; z-index: 2000; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        @media (max-width: 480px) { #chatOverlay { inset: 0; width: 100%; height: 100%; border-radius: 0; } }
+        
+        #chatMessages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .msg { padding: 10px 14px; border-radius: 14px; max-width: 85%; font-size: 14px; }
+        .msg.me { background: var(--p); align-self: flex-end; }
+        .msg.them { background: #334155; align-self: flex-start; }
+
+        /* Badges */
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
         .status-new { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
         .status-process { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
         .status-done { background: rgba(16, 185, 129, 0.2); color: #34d399; }
 
-        /* Navigation */
-        .nav-item { padding: 12px 16px; border-radius: 12px; color: var(--text-dim); margin-bottom: 5px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
-        .nav-item:hover { background: rgba(255,255,255,0.03); color: white; }
-        .nav-item.active { background: var(--p); color: white; }
-
-        /* Chat Window */
-        #chatOverlay { position: fixed; right: 25px; bottom: 25px; width: 380px; height: 550px; background: var(--card); border: 1px solid var(--p); border-radius: 24px; display: none; flex-direction: column; z-index: 5000; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7); overflow: hidden; }
-        #chatMessages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: rgba(0,0,0,0.2); }
-        .msg { padding: 12px 16px; border-radius: 16px; max-width: 80%; font-size: 13px; line-height: 1.4; }
-        .msg.me { background: var(--p); align-self: flex-end; border-bottom-right-radius: 4px; }
-        .msg.them { background: #334155; align-self: flex-start; border-bottom-left-radius: 4px; }
-
-        /* Analytics Chart */
-        .analytics-container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
-
-        #authScreen { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; background-image: radial-gradient(circle at center, #1e293b 0%, #0b0f1a 100%); }
-        .view-section { display: none; animation: fadeIn 0.3s ease; }
+        #authScreen { position: fixed; inset: 0; background: var(--bg); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .view-section { display: none; }
         .view-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .hidden { display: none !important; }
-
-        .pdf-preview { width: 100%; height: 250px; border-radius: 12px; border: none; margin-top: 10px; background: white; }
+        iframe { width: 100%; height: 200px; border-radius: 10px; border: none; margin-top: 10px; background: white; }
     </style>
 </head>
 <body>
 
 <div id="authScreen">
-    <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
-        <h1 style="color: var(--p); font-size: 32px; margin-bottom: 10px;">DocFlow</h1>
+    <div class="card" style="width: 100%; max-width: 380px; text-align: center;">
+        <h1 style="color: var(--p); margin-bottom: 20px;">DocFlow</h1>
         <div id="authForm">
-            <input type="text" id="loginName" placeholder="Имя">
+            <input type="text" id="loginName" placeholder="Логин">
             <input type="password" id="loginPass" placeholder="Пароль">
             <button class="btn" style="width: 100%; margin-top: 20px;" onclick="handleAuth('login')">Войти</button>
-            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="toggleAuthMode(true)">Регистрация</button>
+            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="toggleAuthMode(true)">Создать аккаунт</button>
         </div>
         <div id="regForm" class="hidden">
             <input type="text" id="regName" placeholder="Ваше Имя">
-            <input type="password" id="regPass" placeholder="Придумайте Пароль">
-            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="handleAuth('register')">Создать аккаунт</button>
+            <input type="password" id="regPass" placeholder="Пароль">
+            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="handleAuth('register')">Зарегистрироваться</button>
             <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="toggleAuthMode(false)">Назад</button>
         </div>
     </div>
 </div>
 
+<header class="mobile-header">
+    <button class="burger-btn" onclick="toggleMenu()"><i data-lucide="menu"></i></button>
+    <div style="font-weight: 800; color: var(--p);">DOCFLOW PRO</div>
+    <div style="width: 24px;"></div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="app-container">
+    <nav class="sidebar" id="sidebar">
+        <div style="font-size: 20px; font-weight: 800; color: var(--p); margin-bottom: 30px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="layers"></i> DOCFLOW
+        </div>
+        
+        <div id="userNav">
+            <div class="nav-item active" onclick="switchView('uploadView', this)"><i data-lucide="upload"></i> Отправить</div>
+            <div class="nav-item" onclick="switchView('responsesView', this)"><i data-lucide="inbox"></i> Мои документы</div>
+            <div class="nav-item" onclick="switchView('tgNotifyView', this)"><i data-lucide="bell"></i> Уведомления</div>
+            <div class="nav-item" onclick="switchView('userSettings', this)"><i data-lucide="settings"></i> Безопасность</div>
+        </div>
+        
+        <div id="adminNav" style="display: none;">
+            <div style="height:1px; background: var(--border); margin: 15px 0;"></div>
+            <div class="nav-item" onclick="switchView('adminDashboard', this)"><i data-lucide="bar-chart"></i> Аналитика</div>
+            <div class="nav-item" onclick="switchView('adminDocsListContainer', this)"><i data-lucide="list"></i> Все заявки</div>
+            <div class="nav-item" onclick="switchView('adminUsers', this)"><i data-lucide="users"></i> Пользователи</div>
+        </div>
+        
+        <div style="margin-top: auto;">
+            <div class="nav-item" onclick="logout()" style="color: var(--error);"><i data-lucide="log-out"></i> Выход</div>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <div id="adminDashboard" class="view-section">
+            <h2>Аналитика</h2>
+            <div class="analytics-grid">
+                <div class="card"><canvas id="mainChart"></canvas></div>
+                <div class="card" id="statsCard">Загрузка...</div>
+            </div>
+        </div>
+
+        <div id="uploadView" class="view-section active">
+            <h2>Новая заявка</h2>
+            <div class="card">
+                <label style="color:var(--text-dim); font-size:11px;">ДОКУМЕНТ 1</label>
+                <input type="text" id="title1" placeholder="Описание 1 (обязательно)">
+                <input type="file" id="file1" accept=".pdf">
+                
+                <div style="margin: 15px 0;"></div>
+                
+                <label style="color:var(--text-dim); font-size:11px;">ДОКУМЕНТ 2</label>
+                <input type="text" id="title2" placeholder="Описание 2 (опционально)">
+                <input type="file" id="file2" accept=".pdf">
+                
+                <textarea id="userComment" placeholder="Ваш комментарий..." rows="3" style="margin-top:15px;"></textarea>
+                <button class="btn" style="width: 100%; margin-top: 20px;" onclick="uploadDocuments()">Отправить заявку</button>
+            </div>
+        </div>
+
+        <div id="responsesView" class="view-section">
+            <h2>Статусы и ответы</h2>
+            <div id="receivedList"></div>
+        </div>
+
+        <div id="adminDocsListContainer" class="view-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2>Заявки</h2>
+                <button class="btn btn-outline btn-sm" onclick="deleteAllSubmissions()">Очистить</button>
+            </div>
+            <input type="text" id="adminSearch" placeholder="Поиск..." oninput="filterSubmissions()" style="margin-bottom:10px;">
+            <div id="adminDocsList"></div>
+        </div>
+
+        <div id="tgNotifyView" class="view-section">
+            <h2>Уведомления</h2>
+            <div class="card">
+                <p>Бот: <a href="https://t.me/iDocFlow_bot" target="_blank" style="color:var(--p)">@iDocFlow_bot</a></p>
+                <input type="text" id="userChatId" placeholder="Chat ID">
+                <button class="btn" style="width:100%; margin-top:10px;" onclick="saveChatId()">Сохранить</button>
+            </div>
+        </div>
+
+        <div id="adminUsers" class="view-section">
+            <h2>Пользователи</h2>
+            <div id="userManagementList"></div>
+        </div>
+        
+        <div id="userSettings" class="view-section">
+            <h2>Безопасность</h2>
+            <div class="card">
+                <p>Аккаунт: <b id="displayCurrentName"></b></p>
+                <input type="password" id="newPassSelf" placeholder="Новый пароль">
+                <button class="btn" style="width:100%; margin-top:15px;" onclick="changePasswordSelf()">Сменить пароль</button>
+            </div>
+        </div>
+    </main>
+</div>
+
 <div id="chatOverlay">
-    <div style="padding: 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--sidebar);">
-        <div><strong id="chatTitle">Чат</strong><br><small id="chatSubTitle" style="color: var(--text-dim);"></small></div>
-        <button onclick="closeChat()" style="background:none; border:none; color:white; cursor:pointer;"><i data-lucide="x"></i></button>
+    <div style="padding:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--sidebar);">
+        <strong id="chatTitle">Чат</strong>
+        <button onclick="closeChat()" style="background:none; border:none; color:white;"><i data-lucide="x"></i></button>
     </div>
     <div id="chatMessages"></div>
-    <div style="padding: 15px; display: flex; gap: 10px; background: var(--sidebar);">
-        <input type="text" id="chatInput" placeholder="Напишите сообщение..." style="margin:0;">
-        <button class="btn" onclick="sendChatMessage()" style="padding: 10px;"><i data-lucide="send"></i></button>
+    <div style="padding:15px; display:flex; gap:10px; background:var(--sidebar);">
+        <input type="text" id="chatInput" placeholder="Сообщение..." style="margin:0;">
+        <button class="btn" onclick="sendChatMessage()"><i data-lucide="send"></i></button>
     </div>
 </div>
 
-<nav class="sidebar" id="sidebar">
-    <div style="font-size: 20px; font-weight: 800; color: var(--p); margin-bottom: 30px; display: flex; align-items: center; gap: 10px;">
-        <i data-lucide="layers"></i> DOCFLOW
-    </div>
-    
-    <div id="userNav">
-        <div class="nav-item active" onclick="switchView('uploadView', this)"><i data-lucide="upload-cloud"></i> Отправить</div>
-        <div class="nav-item" onclick="switchView('responsesView', this)"><i data-lucide="inbox"></i> Мои ответы</div>
-        <div class="nav-item" onclick="switchView('tgNotifyView', this)"><i data-lucide="bell"></i> Уведомления</div>
-        <div class="nav-item" onclick="switchView('userSettings', this)"><i data-lucide="settings"></i> Безопасность</div>
-    </div>
-    
-    <div id="adminNav" style="display: none;">
-        <div style="height:1px; background: var(--border); margin: 20px 0;"></div>
-        <div class="nav-item" onclick="switchView('adminDashboard', this)"><i data-lucide="bar-chart-3"></i> Аналитика</div>
-        <div class="nav-item" onclick="switchView('adminDocsListContainer', this)"><i data-lucide="folder-kanban"></i> Все заявки</div>
-        <div class="nav-item" onclick="switchView('adminUsers', this)"><i data-lucide="users"></i> Пользователи</div>
-    </div>
-    
-    <div style="margin-top: auto;">
-        <div class="nav-item" onclick="logout()" style="color: var(--error);"><i data-lucide="log-out"></i> Выйти</div>
-    </div>
-</nav>
-
-<main class="main-wrapper">
-    <div id="adminDashboard" class="view-section">
-        <h2>Аналитика системы</h2>
-        <div class="analytics-container">
-            <div class="card"><canvas id="mainChart" height="150"></canvas></div>
-            <div class="card" id="statsCard">Загрузка данных...</div>
-        </div>
-    </div>
-
-    <div id="uploadView" class="view-section active">
-        <h2>Новая заявка</h2>
-        <div class="card" style="max-width: 600px;">
-            <label style="color:var(--text-dim); font-size: 12px;">ОСНОВНОЙ ДОКУМЕНТ</label>
-            <input type="text" id="title1" placeholder="Описание (напр. Клиент)">
-            <input type="file" id="file1" accept=".pdf">
-            
-            <div style="margin: 20px 0;"></div>
-            
-            <label style="color:var(--text-dim); font-size: 12px;">ДОПОЛНИТЕЛЬНЫЙ (ОПЦИОНАЛЬНО)</label>
-            <input type="text" id="title2" placeholder="Описание 2">
-            <input type="file" id="file2" accept=".pdf">
-            
-            <textarea id="userComment" placeholder="Комментарий..." rows="3" style="margin-top: 15px;"></textarea>
-            <button class="btn" style="width: 100%; margin-top: 25px;" onclick="uploadDocuments()">🚀 Отправить в работу</button>
-        </div>
-    </div>
-
-    <div id="responsesView" class="view-section">
-        <h2>Мои ответы и статусы</h2>
-        <div id="receivedList"></div>
-    </div>
-
-    <div id="adminDocsListContainer" class="view-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2>Управление заявками</h2>
-            <button class="btn btn-outline btn-sm" onclick="deleteAllSubmissions()" style="color: var(--error);">🗑 Очистить всё</button>
-        </div>
-        <div class="card" style="display: flex; gap: 15px; margin-bottom: 20px;">
-            <input type="text" id="adminSearch" placeholder="Поиск по имени или файлу..." oninput="filterSubmissions()" style="margin:0;">
-            <select id="statusFilter" onchange="filterSubmissions()" style="width: 200px; margin:0;">
-                <option value="all">Все статусы</option>
-                <option value="Новый">Новые</option>
-                <option value="В работе">В работе</option>
-                <option value="Готово">Готово</option>
-            </select>
-        </div>
-        <div id="adminDocsList"></div>
-    </div>
-
-    <div id="adminUsers" class="view-section">
-        <h2>База пользователей</h2>
-        <div id="userManagementList"></div>
-    </div>
-
-    <div id="tgNotifyView" class="view-section">
-        <h2>Уведомления</h2>
-        <div class="card" style="max-width: 500px;">
-            <p>Бот: <a href="https://t.me/iDocFlow_bot" target="_blank" style="color:var(--p)">@iDocFlow_bot</a></p>
-            <input type="text" id="userChatId" placeholder="Ваш Chat ID">
-            <button class="btn" style="width: 100%; margin-top: 15px;" onclick="saveChatId()">💾 Сохранить Chat ID</button>
-            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="requestPushPermission()">🔔 Включить Push в браузере</button>
-        </div>
-    </div>
-
-    <div id="userSettings" class="view-section">
-        <h2>Безопасность</h2>
-        <div class="card" style="max-width: 500px;">
-            <p>Аккаунт: <b id="displayCurrentName"></b></p>
-            <input type="password" id="newPassSelf" placeholder="Новый пароль">
-            <button class="btn" style="margin-top: 15px; width: 100%;" onclick="changePasswordSelf()">Обновить пароль</button>
-        </div>
-    </div>
-</main>
-
-<div id="adminModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px);">
-    <div class="card" style="width: 100%; max-width: 500px;">
+<div id="adminModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="width:100%; max-width:450px;">
         <h3 id="modalTitle">Ответ</h3>
         <input type="file" id="adminReplyFile" accept=".pdf">
-        <textarea id="adminReplyComment" placeholder="Комментарий..." rows="3" style="margin-top:15px;"></textarea>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px;">
-            <button class="btn" onclick="sendAdminReply()">🚀 Отправить</button>
-            <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+        <textarea id="adminReplyComment" placeholder="Текст..." rows="3" style="margin-top:10px;"></textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
+            <button class="btn" onclick="sendAdminReply()">Отправить</button>
+            <button class="btn btn-outline" onclick="closeModal()">Закрыть</button>
         </div>
     </div>
 </div>
 
 <script>
-    // --- CONFIG ---
-    const WEBHOOK_URL = "https://n8n-n8n.sbifer.easypanel.host/webhook/96731ff3-e122-4952-9679-4f7bea4d1a6f"; 
     const firebaseConfig = {
         apiKey: "AIzaSyBNJnuKXGqaoRg0ZMdQbHtMe7Tww8nxwSw",
         authDomain: "docflow-2100c.firebaseapp.com",
@@ -225,25 +232,29 @@
         appId: "1:492834330792:web:edebc4c624258244e88a9d"
     };
 
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     let currentUser = null;
     let currentChatKey = null;
     let allSubmissions = {};
 
-    // --- INITIALIZATION ---
     window.onload = function() {
         lucide.createIcons();
         const saved = localStorage.getItem('docflow_session');
-        if (saved) {
-            currentUser = JSON.parse(saved);
-            showInterface();
-            updateOnlineStatus();
-        }
+        if (saved) { currentUser = JSON.parse(saved); showInterface(); }
     };
 
-    function updateOnlineStatus() {
-        if(currentUser) db.ref('users/' + currentUser.id).update({ lastSeen: new Date().toLocaleString() });
+    function toggleMenu() { 
+        document.getElementById('sidebar').classList.toggle('open'); 
+        document.getElementById('overlay').classList.toggle('active'); 
+    }
+
+    function switchView(id, el) {
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(el) el.classList.add('active');
+        if(window.innerWidth <= 1024) toggleMenu();
     }
 
     // --- AUTH ---
@@ -256,7 +267,7 @@
         const name = document.getElementById(mode === 'login' ? 'loginName' : 'regName').value.trim();
         const pass = document.getElementById(mode === 'login' ? 'loginPass' : 'regPass').value.trim();
         if (!name || !pass) return alert("Заполните поля!");
-        const userId = generateUserId(name);
+        const userId = encodeURIComponent(name.toLowerCase());
 
         if (name === "Ильяр" && pass === "123") {
             currentUser = { id: 'admin', name: "Ильяр", isAdmin: true };
@@ -265,72 +276,50 @@
 
         const snap = await db.ref('users/' + userId).once('value');
         if (mode === 'register') {
-            if (snap.exists()) return alert("Имя занято");
             await db.ref('users/' + userId).set({ name, pass, lastSeen: new Date().toLocaleString() });
-            alert("Готово! Войдите."); toggleAuthMode(false);
+            alert("Успех!"); toggleAuthMode(false);
         } else {
             const data = snap.val();
-            if (!data || data.pass !== pass) return alert("Ошибка входа");
-            currentUser = { id: userId, name: data.name, isAdmin: false, chatId: data.chatId || "" };
+            if (!data || data.pass !== pass) return alert("Ошибка");
+            currentUser = { id: userId, name: data.name, isAdmin: false };
             saveAndGo();
         }
     }
 
-    function generateUserId(n) { return encodeURIComponent(n.toLowerCase().replace(/\s/g, '_')).replace(/\./g, '%2E'); }
     function saveAndGo() { localStorage.setItem('docflow_session', JSON.stringify(currentUser)); location.reload(); }
 
     function showInterface() {
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('displayCurrentName').innerText = currentUser.name;
-
         if(currentUser.isAdmin) {
             document.getElementById('adminNav').style.display = 'block';
-            switchView('adminDashboard', document.querySelector('#adminNav .nav-item'));
-            listenToAdminData();
-            listenToUsers();
+            listenToAdminData(); listenToUsers();
         } else {
             listenToUserData();
-            loadChatIdStatus();
         }
         lucide.createIcons();
     }
 
-    // --- ANALYTICS & DASHBOARD ---
-    
-    function updateAnalytics(data) {
-        const stats = { total: 0, done: 0, days: {} };
-        Object.values(data).forEach(item => {
-            stats.total++;
-            if(item.status === 'Готово') stats.done++;
-            stats.days[item.date] = (stats.days[item.date] || 0) + 1;
-        });
+    // --- DATA ---
+    async function uploadDocuments() {
+        const f1 = document.getElementById('file1').files[0];
+        const f2 = document.getElementById('file2').files[0];
+        if(!f1) return alert("Нужен файл 1");
 
-        document.getElementById('statsCard').innerHTML = `
-            <div style="margin-bottom:15px;">Всего заявок: <b style="font-size:20px; color:var(--p);">${stats.total}</b></div>
-            <div style="margin-bottom:15px;">Выполнено: <b style="font-size:20px; color:var(--success);">${stats.done}</b></div>
-            <div>Эффективность: <b>${Math.round((stats.done/stats.total)*100) || 0}%</b></div>
-        `;
-
-        const ctx = document.getElementById('mainChart').getContext('2d');
-        if(window.myChart) window.myChart.destroy();
-        window.myChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: Object.keys(stats.days),
-                datasets: [{
-                    label: 'Заявки',
-                    data: Object.values(stats.days),
-                    borderColor: '#6366f1',
-                    tension: 0.4,
-                    fill: true,
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)'
-                }]
-            },
-            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
+        const sub = {
+            userId: currentUser.id, userName: currentUser.name,
+            title: document.getElementById('title1').value,
+            date: new Date().toLocaleDateString(),
+            timestamp: Date.now(),
+            status: 'Новый',
+            comment: document.getElementById('userComment').value,
+            fileData: await toBase64(f1), fileName: f1.name,
+            fileData2: f2 ? await toBase64(f2) : null, fileName2: f2 ? f2.name : null
+        };
+        await db.ref('submissions').push(sub);
+        alert("Отправлено!"); location.reload();
     }
 
-    // --- CORE DATA LISTENERS ---
     function listenToAdminData() {
         db.ref('submissions').on('value', snap => {
             allSubmissions = snap.val() || {};
@@ -339,126 +328,70 @@
         });
     }
 
-    function listenToUserData() {
-        // Слушаем заявки пользователя
-        db.ref('submissions').on('value', snap => {
-            const list = document.getElementById('receivedList');
-            const data = snap.val() || {};
-            let html = '';
-            Object.keys(data).reverse().forEach(key => {
-                const item = data[key];
-                if(item.userId === currentUser.id) {
-                    const sClass = item.status === 'Новый' ? 'status-new' : (item.status === 'Готово' ? 'status-done' : 'status-process');
-                    html += `
-                        <div class="card">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <strong>${item.title}</strong>
-                                <span class="badge ${sClass}">${item.status}</span>
-                            </div>
-                            <small style="color:var(--text-dim)">${item.date}</small>
-                            <div style="margin-top:10px; display:flex; gap:10px;">
-                                <button class="btn btn-sm btn-outline" onclick="openChat('${key}', '${item.title}')"><i data-lucide="message-square"></i> Чат</button>
-                                <button class="btn btn-sm" onclick="download('${item.fileData}', '${item.fileName}')"><i data-lucide="download"></i> Файл</button>
-                            </div>
-                        </div>`;
-                }
-            });
-
-            // Также подтягиваем старые "Ответы" от админа (предыдущий функционал)
-            db.ref('replies').on('value', rSnap => {
-                const rData = rSnap.val() || {};
-                Object.keys(rData).reverse().forEach(rk => {
-                    const r = rData[rk];
-                    if(r.toUserId === currentUser.id) {
-                        html += `
-                        <div class="card" style="border-left: 4px solid var(--success);">
-                            <strong>📩 ПРЯМОЙ ОТВЕТ</strong> <small>${r.date}</small>
-                            <p>${r.comment || ''}</p>
-                            <button class="btn btn-sm" style="width:100%" onclick="userDownloadReply('${rk}', '${r.fileData}', '${r.fileName}')">📥 Скачать ответ</button>
-                        </div>`;
-                    }
-                });
-                list.innerHTML = html || '<div class="card">Нет заявок</div>';
-                lucide.createIcons();
-            });
-        });
-    }
-
-    // --- ADMIN ACTIONS ---
     function renderAdminList(data) {
-        const list = document.getElementById('adminDocsList');
-        list.innerHTML = '';
+        const list = document.getElementById('adminDocsList'); list.innerHTML = '';
         Object.keys(data).reverse().forEach(key => {
-            const item = data[key];
-            const sClass = item.status === 'Новый' ? 'status-new' : (item.status === 'Готово' ? 'status-done' : 'status-process');
+            const i = data[key];
+            const sClass = i.status === 'Новый' ? 'status-new' : (i.status === 'Готово' ? 'status-done' : 'status-process');
             list.innerHTML += `
                 <div class="card">
                     <div style="display:flex; justify-content:space-between;">
-                        <span>👤 <b>${item.userName}</b>: ${item.title}</span>
-                        <span class="badge ${sClass}">${item.status}</span>
+                        <b>${i.userName}</b> <span class="badge ${sClass}">${i.status}</span>
                     </div>
-                    <div style="margin-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                        ${item.fileData ? `<div><button class="btn btn-sm btn-outline" style="width:100%" onclick="download('${item.fileData}', '${item.fileName}')">📄 Док 1</button></div>` : ''}
-                        ${item.fileData2 ? `<div><button class="btn btn-sm btn-outline" style="width:100%" onclick="download('${item.fileData2}', '${item.fileName2}')">📄 Док 2</button></div>` : ''}
+                    <div style="font-size:12px; margin:10px 0;">${i.title}</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:10px;">
+                        <button class="btn btn-sm btn-outline" onclick="download('${i.fileData}','${i.fileName}')">Док 1</button>
+                        ${i.fileData2 ? `<button class="btn btn-sm btn-outline" onclick="download('${i.fileData2}','${i.fileName2}')">Док 2</button>` : ''}
                     </div>
-                    <div style="margin-top:15px; display:flex; gap:10px;">
-                        <button class="btn btn-sm" onclick="openChat('${key}', '${item.title}')"><i data-lucide="message-square"></i> Чат</button>
-                        <select onchange="updateStatus('${key}', this.value)" style="width:140px; margin:0;">
-                            <option ${item.status === 'Новый' ? 'selected' : ''}>Новый</option>
-                            <option ${item.status === 'В работе' ? 'selected' : ''}>В работе</option>
-                            <option ${item.status === 'Доработка' ? 'selected' : ''}>Доработка</option>
-                            <option ${item.status === 'Готово' ? 'selected' : ''}>Готово</option>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button class="btn btn-sm" onclick="openChat('${key}','${i.title}')">Чат</button>
+                        <select onchange="updateStatus('${key}', this.value)" style="width:110px; margin:0; font-size:12px; padding:5px;">
+                            <option ${i.status === 'Новый' ? 'selected' : ''}>Новый</option>
+                            <option ${i.status === 'В работе' ? 'selected' : ''}>В работе</option>
+                            <option ${i.status === 'Готово' ? 'selected' : ''}>Готово</option>
                         </select>
-                        <button class="btn btn-sm btn-outline" onclick="openReplyModal('${item.userId}', '${item.userName}')">🚀 Ответить файлом</button>
-                        <button onclick="deleteSubmission('${key}')" style="background:none; border:none; color:var(--error); cursor:pointer;"><i data-lucide="trash"></i></button>
+                        <button class="btn btn-sm btn-outline" onclick="openReplyModal('${i.userId}','${i.userName}')">Ответ</button>
+                        <button class="btn btn-sm" style="background:var(--error)" onclick="deleteSubmission('${key}')">❌</button>
                     </div>
                 </div>`;
         });
         lucide.createIcons();
     }
 
-    async function uploadDocuments() {
-        const f1 = document.getElementById('file1').files[0];
-        const f2 = document.getElementById('file2').files[0];
-        if(!f1) return alert("Загрузите хотя бы один файл!");
-
-        const btn = document.querySelector('#uploadView .btn');
-        btn.innerText = "⌛ Загрузка..."; btn.disabled = true;
-
-        const sub = {
-            userId: currentUser.id,
-            userName: currentUser.name,
-            title: document.getElementById('title1').value || 'Без названия',
-            date: new Date().toLocaleDateString(),
-            timestamp: Date.now(),
-            status: 'Новый',
-            comment: document.getElementById('userComment').value,
-            fileData: await toBase64(f1),
-            fileName: f1.name,
-            fileData2: f2 ? await toBase64(f2) : null,
-            fileName2: f2 ? f2.name : null
-        };
-
-        await db.ref('submissions').push(sub);
-        triggerWebhook({ type: "new_submission", sender: currentUser.name });
-        alert("Заявка отправлена!");
-        location.reload();
+    function listenToUserData() {
+        db.ref('submissions').on('value', snap => {
+            const list = document.getElementById('receivedList');
+            const data = snap.val() || {};
+            let html = '';
+            Object.keys(data).reverse().forEach(key => {
+                const i = data[key];
+                if(i.userId === currentUser.id) {
+                    const sClass = i.status === 'Новый' ? 'status-new' : (i.status === 'Готово' ? 'status-done' : 'status-process');
+                    html += `<div class="card">
+                        <div style="display:flex; justify-content:space-between;"><b>${i.title}</b> <span class="badge ${sClass}">${i.status}</span></div>
+                        <div style="margin-top:10px; display:flex; gap:10px;">
+                            <button class="btn btn-sm" onclick="openChat('${key}','${i.title}')">Чат</button>
+                            <button class="btn btn-sm btn-outline" onclick="download('${i.fileData}','${i.fileName}')">Файл</button>
+                        </div>
+                    </div>`;
+                }
+            });
+            list.innerHTML = html || 'Нет заявок';
+            lucide.createIcons();
+        });
     }
 
-    // --- CHAT SYSTEM ---
-    
+    // --- ЧАТ ---
     function openChat(key, title) {
         currentChatKey = key;
         document.getElementById('chatTitle').innerText = title;
         document.getElementById('chatOverlay').style.display = 'flex';
-        
         db.ref('chats/' + key).on('value', snap => {
             const msgs = snap.val() || {};
             const container = document.getElementById('chatMessages');
             container.innerHTML = '';
             Object.values(msgs).forEach(m => {
-                const isMe = m.senderId === currentUser.id;
-                container.innerHTML += `<div class="msg ${isMe ? 'me' : 'them'}">${m.text}</div>`;
+                container.innerHTML += `<div class="msg ${m.senderId === currentUser.id ? 'me' : 'them'}">${m.text}</div>`;
             });
             container.scrollTop = container.scrollHeight;
         });
@@ -466,112 +399,43 @@
 
     async function sendChatMessage() {
         const input = document.getElementById('chatInput');
-        if(!input.value || !currentChatKey) return;
-        await db.ref('chats/' + currentChatKey).push({
-            senderId: currentUser.id,
-            senderName: currentUser.name,
-            text: input.value,
-            timestamp: Date.now()
-        });
+        if(!input.value) return;
+        await db.ref('chats/' + currentChatKey).push({ senderId: currentUser.id, text: input.value });
         input.value = '';
     }
 
-    function closeChat() { 
-        document.getElementById('chatOverlay').style.display = 'none'; 
-        if(currentChatKey) db.ref('chats/' + currentChatKey).off();
-    }
-
-    // --- STATUS & REPLIES ---
-    function updateStatus(key, newStatus) {
-        db.ref('submissions/' + key).update({ status: newStatus });
-        sendNotification("Статус обновлен", `Документ "${allSubmissions[key].title}" переведен в статус: ${newStatus}`);
-    }
-
-    async function sendAdminReply() {
-        const f = document.getElementById('adminReplyFile').files[0];
-        if(!f) return alert("Файл!");
-        await db.ref('replies').push({ 
-            toUserId: targetId, date: new Date().toLocaleString(), 
-            comment: document.getElementById('adminReplyComment').value, 
-            fileName: f.name, fileData: await toBase64(f), downloaded: false
-        });
-        alert("Ответ отправлен!"); closeModal();
-    }
-
-    // --- SEARCH & FILTERS ---
-    function filterSubmissions() {
-        const term = document.getElementById('adminSearch').value.toLowerCase();
-        const status = document.getElementById('statusFilter').value;
-        const filtered = {};
-        Object.keys(allSubmissions).forEach(k => {
-            const item = allSubmissions[k];
-            const matchSearch = item.userName.toLowerCase().includes(term) || item.title.toLowerCase().includes(term);
-            const matchStatus = status === 'all' || item.status === status;
-            if(matchSearch && matchStatus) filtered[k] = item;
-        });
-        renderAdminList(filtered);
-    }
-
-    // --- PUSH & TG ---
-    function requestPushPermission() {
-        Notification.requestPermission().then(p => { if(p === 'granted') alert("Push включены!"); });
-    }
-
-    function sendNotification(title, body) {
-        if(Notification.permission === 'granted') new Notification(title, { body });
-    }
-
-    async function saveChatId() {
-        const cid = document.getElementById('userChatId').value.trim();
-        await db.ref('users/' + currentUser.id).update({ chatId: cid });
-        alert("ID сохранен!");
-    }
-
-    function loadChatIdStatus() {
-        db.ref('users/' + currentUser.id + '/chatId').once('value', snap => {
-            if(snap.val()) document.getElementById('userChatId').value = snap.val();
-        });
-    }
-
-    // --- OLD USER MANAGEMENT ---
-    function listenToUsers() {
-        db.ref('users').on('value', snap => {
-            const list = document.getElementById('userManagementList'); list.innerHTML = '';
-            const data = snap.val() || {};
-            Object.keys(data).forEach(uid => {
-                const u = data[uid];
-                list.innerHTML += `<div class="card">
-                    <b>${u.name}</b> <small>(${u.lastSeen})</small>
-                    <input type="text" id="p_${uid}" value="${u.pass}">
-                    <button class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="db.ref('users/${uid}').update({pass: document.getElementById('p_${uid}').value})">💾 Сохранить</button>
-                    <button class="btn btn-sm" style="background:var(--error); margin-top:10px;" onclick="deleteUser('${uid}')">🗑 Удалить</button>
-                </div>`;
-            });
-        });
-    }
+    function closeChat() { document.getElementById('chatOverlay').style.display = 'none'; }
 
     // --- UTILS ---
-    function switchView(id, el) {
-        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        if(el) el.classList.add('active');
-    }
-
     const toBase64 = file => new Promise((res, rej) => {
         const reader = new FileReader(); reader.readAsDataURL(file);
-        reader.onload = () => res(reader.result); reader.onerror = e => rej(e);
+        reader.onload = () => res(reader.result);
     });
-
-    function download(data, name) { const a = document.createElement("a"); a.href = data; a.download = name; a.click(); }
-    
-    let targetId = null;
-    function openReplyModal(id, name) { targetId = id; document.getElementById('modalTitle').innerText = name; document.getElementById('adminModal').classList.remove('hidden'); }
-    function closeModal() { document.getElementById('adminModal').classList.add('hidden'); }
+    function download(d, n) { const a = document.createElement("a"); a.href = d; a.download = n; a.click(); }
     function logout() { localStorage.removeItem('docflow_session'); location.reload(); }
+    function updateStatus(key, s) { db.ref('submissions/' + key).update({ status: s }); }
     async function deleteSubmission(k) { if(confirm("Удалить?")) await db.ref('submissions/' + k).remove(); }
-    async function deleteUser(uid) { if(confirm("Удалить юзера?")) await db.ref('users/' + uid).remove(); }
-    async function deleteAllSubmissions() { if(confirm("Очистить ВСЁ?")) await db.ref('submissions').remove(); }
+    
+    // Аналитика
+    function updateAnalytics(data) {
+        const stats = { total: 0, done: 0, days: {} };
+        Object.values(data).forEach(i => {
+            stats.total++; if(i.status === 'Готово') stats.done++;
+            stats.days[i.date] = (stats.days[i.date] || 0) + 1;
+        });
+        document.getElementById('statsCard').innerHTML = `Всего: ${stats.total}<br>Готово: ${stats.done}`;
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        if(window.myChart) window.myChart.destroy();
+        window.myChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Object.keys(stats.days), datasets: [{ label: 'Заявки', data: Object.values(stats.days), borderColor: '#6366f1' }] },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    let targetId = null;
+    function openReplyModal(id, name) { targetId = id; document.getElementById('adminModal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('adminModal').classList.add('hidden'); }
 </script>
 
 </body>
