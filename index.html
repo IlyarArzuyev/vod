@@ -1,442 +1,1071 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>DocFlow Ultimate Pro Mobile</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-    
-    <style>
-        :root {
-            --p: #6366f1; --p-dark: #4f46e5;
-            --bg: #0b0f1a; --card: #161d2f; --sidebar: #111827;
-            --text: #f8fafc; --text-dim: #94a3b8;
-            --border: rgba(255, 255, 255, 0.08);
-            --success: #10b981; --warning: #f59e0b; --error: #ef4444;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Макет органайзера — glo HYPER PRO+</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: background 0.2s, transform 0.2s; }
-        body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Mobile Header & Burger */
-        .mobile-header { display: none; height: 60px; background: var(--sidebar); padding: 0 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); z-index: 1100; }
-        .burger-btn { background: none; border: none; color: white; cursor: pointer; padding: 5px; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090b0e;
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-        /* Sidebar Layout */
-        .app-container { display: flex; flex: 1; height: calc(100vh - 60px); position: relative; }
-        .sidebar { width: 280px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 25px; z-index: 1000; transition: left 0.3s ease; }
-        .main-wrapper { flex: 1; overflow-y: auto; padding: 25px; position: relative; -webkit-overflow-scrolling: touch; }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-        @media (max-width: 1024px) {
-            .mobile-header { display: flex; }
-            .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; }
-            .sidebar.open { left: 0; }
-            .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 900; backdrop-filter: blur(4px); }
-            .overlay.active { display: block; }
-        }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
 
-        /* Cards & UI */
-        .card { background: var(--card); border-radius: 18px; padding: 20px; border: 1px solid var(--border); margin-bottom: 15px; }
-        input, select, textarea { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: white; margin-top: 5px; outline: none; font-size: 16px; /* Prevents iOS zoom on input */ }
-        
-        .btn { background: var(--p); color: white; border: none; padding: 12px 18px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-sm { padding: 8px 12px; font-size: 12px; }
-        .btn-outline { background: transparent; border: 1px solid var(--border); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
 
-        /* Navigation */
-        .nav-item { padding: 12px 16px; border-radius: 12px; color: var(--text-dim); margin-bottom: 5px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
-        .nav-item.active { background: var(--p); color: white; }
+    .glass {
+      background: rgba(17, 20, 26, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
 
-        /* Analytics & Responsive Grid */
-        .analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 25px; }
-        @media (max-width: 768px) { .analytics-grid { grid-template-columns: 1fr; } }
+    .glass-subtle {
+      background: rgba(24, 28, 36, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-        /* Chat Window - Mobile Optimized */
-        #chatOverlay { position: fixed; right: 20px; bottom: 20px; width: 350px; height: 500px; background: var(--card); border: 1px solid var(--p); border-radius: 20px; display: none; flex-direction: column; z-index: 2000; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
-        @media (max-width: 480px) { #chatOverlay { inset: 0; width: 100%; height: 100%; border-radius: 0; } }
-        
-        #chatMessages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
-        .msg { padding: 10px 14px; border-radius: 14px; max-width: 85%; font-size: 14px; }
-        .msg.me { background: var(--p); align-self: flex-end; }
-        .msg.them { background: #334155; align-self: flex-start; }
+    /* Custom range slider */
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      outline: none;
+    }
 
-        /* Badges */
-        .badge { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
-        .status-new { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
-        .status-process { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-        .status-done { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e09266, #b86b3e);
+      border: 2px solid #fff3eb;
+      box-shadow: 0 2px 10px rgba(208, 128, 82, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
 
-        #authScreen { position: fixed; inset: 0; background: var(--bg); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .view-section { display: none; }
-        .view-section.active { display: block; }
-        .hidden { display: none !important; }
-        iframe { width: 100%; height: 200px; border-radius: 10px; border: none; margin-top: 10px; background: white; }
-    </style>
+    input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].cad-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e09266, #b86b3e);
+      border: 2px solid #fff3eb;
+      box-shadow: 0 2px 10px rgba(208, 128, 82, 0.6);
+      cursor: pointer;
+    }
+
+    /* Custom subtle scrollbars for small panels on compact screens */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+  </style>
 </head>
 <body>
+  <!-- Full-viewport 3D Canvas -->
+  <div id="canvas-container"></div>
 
-<div id="authScreen">
-    <div class="card" style="width: 100%; max-width: 380px; text-align: center;">
-        <h1 style="color: var(--p); margin-bottom: 20px;">DocFlow</h1>
-        <div id="authForm">
-            <input type="text" id="loginName" placeholder="Логин">
-            <input type="password" id="loginPass" placeholder="Пароль">
-            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="handleAuth('login')">Войти</button>
-            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="toggleAuthMode(true)">Создать аккаунт</button>
+  <!-- Top Header Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass pointer-events-auto rounded-2xl px-4 py-2.5 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, rgba(212,135,88,0.28), rgba(140,82,48,0.18)); border: 1px solid rgba(212,135,88,0.45);">
+        <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+          <path d="M3 17l9 5 9-5"/>
+          <path d="M3 12l9 5 9-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">glo HYPER PRO+ Desk Dock</h1>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-400/25">
+            XL Drawer Edition
+          </span>
         </div>
-        <div id="regForm" class="hidden">
-            <input type="text" id="regName" placeholder="Ваше Имя">
-            <input type="password" id="regPass" placeholder="Пароль">
-            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="handleAuth('register')">Зарегистрироваться</button>
-            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="toggleAuthMode(false)">Назад</button>
-        </div>
+        <p class="text-[11px] sm:text-xs text-slate-400">
+          3D CAD-макет: девайс, пачка стиков и увеличенный выдвижной отсек
+        </p>
+      </div>
     </div>
-</div>
 
-<header class="mobile-header">
-    <button class="burger-btn" onclick="toggleMenu()"><i data-lucide="menu"></i></button>
-    <div style="font-weight: 800; color: var(--p);">DOCFLOW PRO</div>
-    <div style="width: 24px;"></div>
-</header>
+    <!-- Quick Mode Toggles -->
+    <div class="glass pointer-events-auto rounded-2xl p-1.5 flex items-center gap-1.5">
+      <button id="btn-drawer-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 bg-amber-500/20 text-amber-200 border border-amber-400/35 hover:bg-amber-500/30">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        <span id="drawer-toggle-label">Выдвинуть лоток</span>
+      </button>
 
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+      <button id="btn-explode-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 glass-subtle text-slate-200 hover:bg-white/10">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+        </svg>
+        <span>Разборка</span>
+      </button>
 
-<div class="app-container">
-    <nav class="sidebar" id="sidebar">
-        <div style="font-size: 20px; font-weight: 800; color: var(--p); margin-bottom: 30px; display: flex; align-items: center; gap: 10px;">
-            <i data-lucide="layers"></i> DOCFLOW
-        </div>
-        
-        <div id="userNav">
-            <div class="nav-item active" onclick="switchView('uploadView', this)"><i data-lucide="upload"></i> Отправить</div>
-            <div class="nav-item" onclick="switchView('responsesView', this)"><i data-lucide="inbox"></i> Мои документы</div>
-            <div class="nav-item" onclick="switchView('tgNotifyView', this)"><i data-lucide="bell"></i> Уведомления</div>
-            <div class="nav-item" onclick="switchView('userSettings', this)"><i data-lucide="settings"></i> Безопасность</div>
-        </div>
-        
-        <div id="adminNav" style="display: none;">
-            <div style="height:1px; background: var(--border); margin: 15px 0;"></div>
-            <div class="nav-item" onclick="switchView('adminDashboard', this)"><i data-lucide="bar-chart"></i> Аналитика</div>
-            <div class="nav-item" onclick="switchView('adminDocsListContainer', this)"><i data-lucide="list"></i> Все заявки</div>
-            <div class="nav-item" onclick="switchView('adminUsers', this)"><i data-lucide="users"></i> Пользователи</div>
-        </div>
-        
-        <div style="margin-top: auto;">
-            <div class="nav-item" onclick="logout()" style="color: var(--error);"><i data-lucide="log-out"></i> Выход</div>
-        </div>
-    </nav>
-
-    <main class="main-wrapper">
-        <div id="adminDashboard" class="view-section">
-            <h2>Аналитика</h2>
-            <div class="analytics-grid">
-                <div class="card"><canvas id="mainChart"></canvas></div>
-                <div class="card" id="statsCard">Загрузка...</div>
-            </div>
-        </div>
-
-        <div id="uploadView" class="view-section active">
-            <h2>Новая заявка</h2>
-            <div class="card">
-                <label style="color:var(--text-dim); font-size:11px;">ДОКУМЕНТ 1</label>
-                <input type="text" id="title1" placeholder="Описание 1 (обязательно)">
-                <input type="file" id="file1" accept=".pdf">
-                
-                <div style="margin: 15px 0;"></div>
-                
-                <label style="color:var(--text-dim); font-size:11px;">ДОКУМЕНТ 2</label>
-                <input type="text" id="title2" placeholder="Описание 2 (опционально)">
-                <input type="file" id="file2" accept=".pdf">
-                
-                <textarea id="userComment" placeholder="Ваш комментарий..." rows="3" style="margin-top:15px;"></textarea>
-                <button class="btn" style="width: 100%; margin-top: 20px;" onclick="uploadDocuments()">Отправить заявку</button>
-            </div>
-        </div>
-
-        <div id="responsesView" class="view-section">
-            <h2>Статусы и ответы</h2>
-            <div id="receivedList"></div>
-        </div>
-
-        <div id="adminDocsListContainer" class="view-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                <h2>Заявки</h2>
-                <button class="btn btn-outline btn-sm" onclick="deleteAllSubmissions()">Очистить</button>
-            </div>
-            <input type="text" id="adminSearch" placeholder="Поиск..." oninput="filterSubmissions()" style="margin-bottom:10px;">
-            <div id="adminDocsList"></div>
-        </div>
-
-        <div id="tgNotifyView" class="view-section">
-            <h2>Уведомления</h2>
-            <div class="card">
-                <p>Бот: <a href="https://t.me/iDocFlow_bot" target="_blank" style="color:var(--p)">@iDocFlow_bot</a></p>
-                <input type="text" id="userChatId" placeholder="Chat ID">
-                <button class="btn" style="width:100%; margin-top:10px;" onclick="saveChatId()">Сохранить</button>
-            </div>
-        </div>
-
-        <div id="adminUsers" class="view-section">
-            <h2>Пользователи</h2>
-            <div id="userManagementList"></div>
-        </div>
-        
-        <div id="userSettings" class="view-section">
-            <h2>Безопасность</h2>
-            <div class="card">
-                <p>Аккаунт: <b id="displayCurrentName"></b></p>
-                <input type="password" id="newPassSelf" placeholder="Новый пароль">
-                <button class="btn" style="width:100%; margin-top:15px;" onclick="changePasswordSelf()">Сменить пароль</button>
-            </div>
-        </div>
-    </main>
-</div>
-
-<div id="chatOverlay">
-    <div style="padding:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--sidebar);">
-        <strong id="chatTitle">Чат</strong>
-        <button onclick="closeChat()" style="background:none; border:none; color:white;"><i data-lucide="x"></i></button>
+      <button id="btn-cad-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 glass-subtle text-slate-200 hover:bg-white/10">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M3 9h18M9 21V9"/>
+        </svg>
+        <span>CAD / Каркас</span>
+      </button>
     </div>
-    <div id="chatMessages"></div>
-    <div style="padding:15px; display:flex; gap:10px; background:var(--sidebar);">
-        <input type="text" id="chatInput" placeholder="Сообщение..." style="margin:0;">
-        <button class="btn" onclick="sendChatMessage()"><i data-lucide="send"></i></button>
-    </div>
-</div>
+  </header>
 
-<div id="adminModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; display:flex; align-items:center; justify-content:center; padding:20px;">
-    <div class="card" style="width:100%; max-width:450px;">
-        <h3 id="modalTitle">Ответ</h3>
-        <input type="file" id="adminReplyFile" accept=".pdf">
-        <textarea id="adminReplyComment" placeholder="Текст..." rows="3" style="margin-top:10px;"></textarea>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
-            <button class="btn" onclick="sendAdminReply()">Отправить</button>
-            <button class="btn btn-outline" onclick="closeModal()">Закрыть</button>
+  <!-- Right Dimensions & Specs Drawer / Panel -->
+  <aside class="fixed top-20 right-3 z-20 w-[calc(100vw-1.5rem)] sm:w-80 max-h-[44vh] sm:max-h-[calc(100vh-11.5rem)] overflow-y-auto thin-scroll glass rounded-2xl p-3.5 sm:p-4 pointer-events-auto transition-all">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Габариты и допуски (мм)</h2>
+      </div>
+      <button id="btn-toggle-specs" type="button" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded-lg hover:bg-white/5">
+        Свернуть
+      </button>
+    </div>
+
+    <div id="specs-content" class="space-y-2.5 text-xs">
+      <!-- Overall Body -->
+      <div class="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06]">
+        <div class="flex items-center justify-between text-slate-300 font-medium mb-1">
+          <span>Корпус (XL Нижний этаж)</span>
+          <span class="mono text-[11px] text-amber-300">132 × 74 × 114 мм</span>
         </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] text-slate-400 mono">
+          <div class="bg-black/25 rounded-lg px-2 py-1">Ш: <span class="text-slate-200">132.0</span></div>
+          <div class="bg-black/25 rounded-lg px-2 py-1">Г: <span class="text-slate-200">74.0</span></div>
+          <div class="bg-black/25 rounded-lg px-2 py-1">В: <span class="text-slate-200">114.0</span></div>
+        </div>
+      </div>
+
+      <!-- Enlarged Pull-out Drawer -->
+      <div class="rounded-xl p-2.5 bg-amber-500/[0.06] border border-amber-400/20">
+        <div class="flex items-center justify-between text-amber-200 font-medium mb-1">
+          <span>Выдвижной лоток (увеличенный)</span>
+          <span class="mono text-[11px] text-amber-300" id="live-drawer-offset">Выдвинут: 0 мм</span>
+        </div>
+        <p class="text-[11px] text-slate-300/90 leading-relaxed mb-1.5">
+          Внутренний объём <span class="mono text-amber-200">122 × 65 × 52 мм</span> (~412 см³) — вмещает до <span class="text-white font-medium">~55–65 стиков</span> горизонтально.
+        </p>
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Положение лотка</span>
+            <span class="mono text-amber-300" id="drawer-percent-label">0%</span>
+          </div>
+          <input id="drawer-slider" type="range" min="0" max="100" value="0" class="cad-slider" />
+        </div>
+      </div>
+
+      <!-- Slots & Drop Hole -->
+      <div class="grid grid-cols-1 gap-2">
+        <div class="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
+          <div>
+            <div class="text-slate-200 font-medium">Слот glo HYPER PRO+</div>
+            <div class="text-[11px] text-slate-400">Посадка с зазором +1.8 мм, R6</div>
+          </div>
+          <span class="mono text-[11px] text-slate-200 bg-white/5 px-2 py-1 rounded-lg">40.5 × 22.5</span>
+        </div>
+
+        <div class="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
+          <div>
+            <div class="text-slate-200 font-medium">Слот пачки стиков</div>
+            <div class="text-[11px] text-slate-400">Углублённая посадка + доступ к стикам</div>
+          </div>
+          <span class="mono text-[11px] text-slate-200 bg-white/5 px-2 py-1 rounded-lg">54.0 × 20.0</span>
+        </div>
+
+        <div class="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
+          <div>
+            <div class="text-slate-200 font-medium">Воронка сброса стиков</div>
+            <div class="text-[11px] text-slate-400">Медное кольцо + шахта в лоток</div>
+          </div>
+          <span class="mono text-[11px] text-amber-300 bg-amber-500/10 px-2 py-1 rounded-lg">Ø 11.5 мм</span>
+        </div>
+      </div>
     </div>
-</div>
+  </aside>
 
-<script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyBNJnuKXGqaoRg0ZMdQbHtMe7Tww8nxwSw",
-        authDomain: "docflow-2100c.firebaseapp.com",
-        databaseURL: "https://docflow-2100c-default-rtdb.firebaseio.com",
-        projectId: "docflow-2100c",
-        storageBucket: "docflow-2100c.firebasestorage.app",
-        messagingSenderId: "492834330792",
-        appId: "1:492834330792:web:edebc4c624258244e88a9d"
-    };
+  <!-- Bottom Control Bar: Camera Presets & Hint -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 flex flex-col sm:flex-row items-center justify-between gap-2 pointer-events-none">
+    <div class="glass pointer-events-auto rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-slate-300 flex items-center gap-2.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>ЛКМ / палец: вращение · ПКМ / 2 пальца: сдвиг · Колесо: зум</span>
+    </div>
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    let currentUser = null;
-    let currentChatKey = null;
-    let allSubmissions = {};
+    <div class="glass pointer-events-auto rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1">
+      <button type="button" data-camera="3/4" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/35 transition">
+        3/4 Обзор
+      </button>
+      <button type="button" data-camera="top" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/10 transition">
+        Сверху
+      </button>
+      <button type="button" data-camera="front" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/10 transition">
+        Спереди
+      </button>
+      <button type="button" data-camera="open" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/10 transition">
+        Лоток открыт
+      </button>
+    </div>
+  </footer>
 
-    window.onload = function() {
-        lucide.createIcons();
-        const saved = localStorage.getItem('docflow_session');
-        if (saved) { currentUser = JSON.parse(saved); showInterface(); }
-    };
+  <!-- Toast / Message Box (no alert() used anywhere) -->
+  <div id="status-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 glass rounded-xl px-4 py-2 text-xs text-amber-200 border border-amber-400/30 opacity-0 pointer-events-none transition-opacity duration-300">
+    Режим обновлён
+  </div>
 
-    function toggleMenu() { 
-        document.getElementById('sidebar').classList.toggle('open'); 
-        document.getElementById('overlay').classList.toggle('active'); 
-    }
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. DIMENSIONAL CONSTANTS (1 Three.js unit = 1 millimeter)
+      // =========================================================================
+      const DIMS = {
+        width: 132,
+        depth: 74,
+        height: 114,
+        wall: 3.2,
+        deckThickness: 3.5,
+        upperHeight: 50,     // Top deck sits at y = 114
+        drawerSectionH: 60.5, // Enlarged lower drawer bay for high stick capacity
+        cornerRadius: 11,
+        drawerSlideMax: 56   // Max pull-out travel in mm
+      };
 
-    function switchView(id, el) {
-        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        if(el) el.classList.add('active');
-        if(window.innerWidth <= 1024) toggleMenu();
-    }
+      // =========================================================================
+      // 2. SCENE, CAMERA, RENDERER & ORBIT CONTROLS SETUP
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0e13);
+      scene.fog = new THREE.FogExp2(0x0b0e13, 0.0022);
 
-    // --- AUTH ---
-    function toggleAuthMode(isReg) {
-        document.getElementById('authForm').classList.toggle('hidden', isReg);
-        document.getElementById('regForm').classList.toggle('hidden', !isReg);
-    }
+      const camera = new THREE.PerspectiveCamera(
+        38,
+        window.innerWidth / window.innerHeight,
+        1,
+        1500
+      );
+      camera.position.set(155, 135, 175);
 
-    async function handleAuth(mode) {
-        const name = document.getElementById(mode === 'login' ? 'loginName' : 'regName').value.trim();
-        const pass = document.getElementById(mode === 'login' ? 'loginPass' : 'regPass').value.trim();
-        if (!name || !pass) return alert("Заполните поля!");
-        const userId = encodeURIComponent(name.toLowerCase());
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
 
-        if (name === "Ильяр" && pass === "123") {
-            currentUser = { id: 'admin', name: "Ильяр", isAdmin: true };
-            saveAndGo(); return;
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.minDistance = 85;
+      controls.maxDistance = 460;
+      controls.maxPolarAngle = Math.PI * 0.492;
+      controls.target.set(0, 56, 4);
+      controls.update();
+
+      // =========================================================================
+      // 3. STUDIO LIGHTING & FLOOR / CAD GRID
+      // =========================================================================
+      const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x161920, 0.85);
+      hemiLight.position.set(0, 220, 0);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.55);
+      keyLight.position.set(140, 220, 150);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.camera.near = 40;
+      keyLight.shadow.camera.far = 650;
+      const d = 150;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0004;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe2ecff, 0.85);
+      fillLight.position.set(-150, 130, 120);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      rimLight.position.set(-130, 120, -140);
+      scene.add(rimLight);
+
+      const copperFill = new THREE.PointLight(0xe49768, 0.85, 220);
+      copperFill.position.set(0, 62, 85);
+      scene.add(copperFill);
+
+      // Bright Studio Desk Surface
+      const floorGeo = new THREE.PlaneGeometry(900, 900);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0xdbe1e9,
+        roughness: 0.78,
+        metalness: 0.04
+      });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = -0.1;
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
+      // Crisp Studio CAD Metric Grid (each cell = 10mm)
+      const gridHelper = new THREE.GridHelper(320, 32, 0x9aa6b8, 0xc4cdd9);
+      gridHelper.position.y = 0.08;
+      scene.add(gridHelper);
+
+      // =========================================================================
+      // 4. PROCEDURAL MATERIALS (CLEAR GRAPHITE CONTRAST, COPPER, STICKS)
+      // =========================================================================
+      function createGraphiteTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#3b414c';
+        ctx.fillRect(0, 0, 256, 256);
+
+        // Subtle micro-grain noise for tactile surface clarity
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          const v = 54 + Math.floor(Math.random() * 18);
+          ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 4);
+        return tex;
+      }
+
+      const graphiteTex = createGraphiteTexture();
+
+      const materials = {
+        graphite: new THREE.MeshStandardMaterial({
+          color: 0x3e4552,
+          map: graphiteTex,
+          roughness: 0.5,
+          metalness: 0.22
+        }),
+        graphiteDark: new THREE.MeshStandardMaterial({
+          color: 0x2b303a,
+          roughness: 0.56,
+          metalness: 0.26
+        }),
+        copper: new THREE.MeshStandardMaterial({
+          color: 0xd88856,
+          roughness: 0.26,
+          metalness: 0.85
+        }),
+        deviceBody: new THREE.MeshStandardMaterial({
+          color: 0x2c3340,
+          roughness: 0.38,
+          metalness: 0.48
+        }),
+        deviceGrip: new THREE.MeshStandardMaterial({
+          color: 0x1e232c,
+          roughness: 0.78,
+          metalness: 0.12
+        }),
+        screenGlass: new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          emissive: 0x2563eb,
+          emissiveIntensity: 0.3,
+          roughness: 0.12,
+          metalness: 0.7
+        }),
+        packOuter: new THREE.MeshStandardMaterial({
+          color: 0x232832,
+          roughness: 0.45,
+          metalness: 0.18
+        }),
+        stickPaper: new THREE.MeshStandardMaterial({
+          color: 0xf8f5ee,
+          roughness: 0.75,
+          metalness: 0.02
+        }),
+        stickBand: new THREE.MeshStandardMaterial({
+          color: 0xc98856,
+          roughness: 0.62,
+          metalness: 0.12
+        }),
+        stickUsedTip: new THREE.MeshStandardMaterial({
+          color: 0x47352a,
+          roughness: 0.88,
+          metalness: 0.06
+        })
+      };
+
+      const originalMaterials = new Map();
+      const wireframeMat = new THREE.MeshBasicMaterial({
+        color: 0x1d4ed8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.42
+      });
+
+      function registerShadowAndWireframe(rootGroup) {
+        rootGroup.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            if (!originalMaterials.has(child.uuid)) {
+              originalMaterials.set(child.uuid, child.material);
+            }
+          }
+        });
+      }
+
+      // =========================================================================
+      // 5. GEOMETRY HELPERS (ROUNDED RECTANGLES & EXTRUSIONS)
+      // =========================================================================
+      function createRoundedRectShape(width, height, radius) {
+        const shape = new THREE.Shape();
+        const x = -width / 2;
+        const y = -height / 2;
+        const r = Math.min(radius, width / 2 - 0.5, height / 2 - 0.5);
+
+        shape.moveTo(x + r, y);
+        shape.lineTo(x + width - r, y);
+        shape.quadraticCurveTo(x + width, y, x + width, y + r);
+        shape.lineTo(x + width, y + height - r);
+        shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        shape.lineTo(x + r, y + height);
+        shape.quadraticCurveTo(x, y + height, x, y + height - r);
+        shape.lineTo(x, y + r);
+        shape.quadraticCurveTo(x, y, x + r, y);
+        return shape;
+      }
+
+      function createHolePath(cx, cy, width, height, radius) {
+        const path = new THREE.Path();
+        const x = cx - width / 2;
+        const y = cy - height / 2;
+        const r = Math.min(radius, width / 2 - 0.2, height / 2 - 0.2);
+
+        path.moveTo(x + r, y);
+        path.lineTo(x + width - r, y);
+        path.quadraticCurveTo(x + width, y, x + width, y + r);
+        path.lineTo(x + width, y + height - r);
+        path.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        path.lineTo(x + r, y + height);
+        path.quadraticCurveTo(x, y + height, x, y + height - r);
+        path.lineTo(x, y + r);
+        path.quadraticCurveTo(x, y, x + r, y);
+        return path;
+      }
+
+      function createCircleHolePath(cx, cy, radius) {
+        const path = new THREE.Path();
+        path.absarc(cx, cy, radius, 0, Math.PI * 2, true);
+        return path;
+      }
+
+      // =========================================================================
+      // 6. BUILD ORGANIZER ASSEMBLY (BODY, TOP DECK, ENLARGED DRAWER, PROPS)
+      // =========================================================================
+      const organizerRoot = new THREE.Group();
+      scene.add(organizerRoot);
+
+      // --- A. Main Outer Shell (with front bay opening for the enlarged drawer) ---
+      const shellGroup = new THREE.Group();
+      organizerRoot.add(shellGroup);
+
+      const bayWidth = DIMS.width - DIMS.wall * 2;        // 125.6 mm
+      const bayHeight = DIMS.drawerSectionH - 2.0;        // 58.5 mm
+      const bayBottomY = 3.2;                             // Base thickness 3.2 mm
+      const bayCenterY = bayBottomY + bayHeight / 2;
+
+      // Bottom base slab
+      const baseGeo = new THREE.BoxGeometry(DIMS.width, bayBottomY, DIMS.depth);
+      const baseMesh = new THREE.Mesh(baseGeo, materials.graphiteDark);
+      baseMesh.position.set(0, bayBottomY / 2, 0);
+      shellGroup.add(baseMesh);
+
+      // Left, Right, and Back walls around the drawer bay + upper section
+      const sideWallGeo = new THREE.BoxGeometry(DIMS.wall, DIMS.height - bayBottomY - DIMS.deckThickness, DIMS.depth);
+      const leftWall = new THREE.Mesh(sideWallGeo, materials.graphite);
+      leftWall.position.set(-DIMS.width / 2 + DIMS.wall / 2, bayBottomY + sideWallGeo.parameters.height / 2, 0);
+      shellGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(sideWallGeo, materials.graphite);
+      rightWall.position.set(DIMS.width / 2 - DIMS.wall / 2, bayBottomY + sideWallGeo.parameters.height / 2, 0);
+      shellGroup.add(rightWall);
+
+      const backWallGeo = new THREE.BoxGeometry(bayWidth, DIMS.height - bayBottomY - DIMS.deckThickness, DIMS.wall);
+      const backWall = new THREE.Mesh(backWallGeo, materials.graphite);
+      backWall.position.set(0, bayBottomY + backWallGeo.parameters.height / 2, -DIMS.depth / 2 + DIMS.wall / 2);
+      shellGroup.add(backWall);
+
+      // Front lintel above the drawer opening
+      const lintelHeight = DIMS.height - DIMS.deckThickness - (bayBottomY + bayHeight);
+      const lintelGeo = new THREE.BoxGeometry(bayWidth, lintelHeight, DIMS.wall);
+      const lintelMesh = new THREE.Mesh(lintelGeo, materials.graphite);
+      lintelMesh.position.set(
+        0,
+        bayBottomY + bayHeight + lintelHeight / 2,
+        DIMS.depth / 2 - DIMS.wall / 2
+      );
+      shellGroup.add(lintelMesh);
+
+      // Internal guide rails inside drawer bay
+      const railGeo = new THREE.BoxGeometry(2.2, 3.0, DIMS.depth - DIMS.wall * 2);
+      const leftRail = new THREE.Mesh(railGeo, materials.graphiteDark);
+      leftRail.position.set(-bayWidth / 2 + 1.1, bayBottomY + 12, 0);
+      shellGroup.add(leftRail);
+
+      const rightRail = new THREE.Mesh(railGeo, materials.graphiteDark);
+      rightRail.position.set(bayWidth / 2 - 1.1, bayBottomY + 12, 0);
+      shellGroup.add(rightRail);
+
+      // --- B. Top Deck Plate with Slots & Funnel Drop Hole ---
+      const topDeckGroup = new THREE.Group();
+      organizerRoot.add(topDeckGroup);
+
+      const deckShape = createRoundedRectShape(DIMS.width, DIMS.depth, DIMS.cornerRadius);
+
+      // Slot positions in 2D shape space (x: left-right, y: corresponds to -z when rotated -PI/2 around X)
+      // Let's map cleanly: in Shape (x, y), after rotateX(-PI/2), shape y becomes -z.
+      // So front (+z) is negative shape y!
+      const slotDeviceX = -37;
+      const slotDeviceY = 12;     // -> z = -12 (back-left)
+
+      const slotPackX = 28;
+      const slotPackY = 10;       // -> z = -10 (back-right)
+
+      const dropHoleX = -14;
+      const dropHoleY = -17;      // -> z = +17 (front-center-left, clear access)
+
+      deckShape.holes.push(createHolePath(slotDeviceX, slotDeviceY, 40.5, 22.5, 6));
+      deckShape.holes.push(createHolePath(slotPackX, slotPackY, 54.0, 20.0, 3));
+      deckShape.holes.push(createCircleHolePath(dropHoleX, dropHoleY, 6.2)); // Ø12.4mm funnel entry
+
+      const deckGeo = new THREE.ExtrudeGeometry(deckShape, {
+        depth: DIMS.deckThickness,
+        bevelEnabled: true,
+        bevelThickness: 0.9,
+        bevelSize: 0.9,
+        bevelSegments: 3,
+        curveSegments: 24
+      });
+      deckGeo.rotateX(-Math.PI / 2);
+
+      const deckMesh = new THREE.Mesh(deckGeo, materials.graphite);
+      deckMesh.position.y = DIMS.height - DIMS.deckThickness;
+      topDeckGroup.add(deckMesh);
+
+      // Copper Bezel Rim around Top Funnel Drop Hole
+      const dropWorldX = dropHoleX;
+      const dropWorldZ = -dropHoleY;
+      const dropWorldY = DIMS.height + 0.35;
+
+      const copperRimGeo = new THREE.TorusGeometry(6.9, 1.05, 16, 40);
+      copperRimGeo.rotateX(Math.PI / 2);
+      const copperRim = new THREE.Mesh(copperRimGeo, materials.copper);
+      copperRim.position.set(dropWorldX, dropWorldY, dropWorldZ);
+      topDeckGroup.add(copperRim);
+
+      // Inner funnel chute guiding used sticks straight down into the large drawer
+      const chuteLength = 24;
+      const chuteGeo = new THREE.CylinderGeometry(6.0, 7.4, chuteLength, 28, 1, true);
+      const chuteMesh = new THREE.Mesh(chuteGeo, materials.graphiteDark);
+      chuteMesh.material = materials.graphiteDark.clone();
+      chuteMesh.material.side = THREE.DoubleSide;
+      chuteMesh.position.set(dropWorldX, DIMS.height - chuteLength / 2 + 1, dropWorldZ);
+      topDeckGroup.add(chuteMesh);
+
+      // --- C. Enlarged High-Capacity Pull-Out Drawer ---
+      const drawerGroup = new THREE.Group();
+      drawerGroup.position.set(0, bayBottomY + 1.2, 0);
+      organizerRoot.add(drawerGroup);
+
+      const drawerW = DIMS.width - DIMS.wall * 2 - 2.4; // 123.2 mm wide
+      const drawerD = DIMS.depth - DIMS.wall * 2 - 2.0; // 65.6 mm deep
+      const drawerH = bayHeight - 2.8;                    // ~55.7 mm tall (generous stick volume)
+      const dWall = 2.8;
+
+      // Drawer bottom
+      const dBottom = new THREE.Mesh(
+        new THREE.BoxGeometry(drawerW, dWall, drawerD),
+        materials.graphiteDark
+      );
+      dBottom.position.set(0, dWall / 2, 0);
+      drawerGroup.add(dBottom);
+
+      // Drawer back & side walls
+      const dSideH = drawerH - dWall;
+      const dBack = new THREE.Mesh(
+        new THREE.BoxGeometry(drawerW, dSideH, dWall),
+        materials.graphite
+      );
+      dBack.position.set(0, dWall + dSideH / 2, -drawerD / 2 + dWall / 2);
+      drawerGroup.add(dBack);
+
+      const dLeft = new THREE.Mesh(
+        new THREE.BoxGeometry(dWall, dSideH, drawerD - dWall),
+        materials.graphite
+      );
+      dLeft.position.set(-drawerW / 2 + dWall / 2, dWall + dSideH / 2, dWall / 2);
+      drawerGroup.add(dLeft);
+
+      const dRight = new THREE.Mesh(
+        new THREE.BoxGeometry(dWall, dSideH, drawerD - dWall),
+        materials.graphite
+      );
+      dRight.position.set(drawerW / 2 - dWall / 2, dWall + dSideH / 2, dWall / 2);
+      drawerGroup.add(dRight);
+
+      // Drawer front fascia + recessed grip + signature copper accent bar
+      const frontFasciaH = drawerH + 1.5;
+      const frontFascia = new THREE.Mesh(
+        new THREE.BoxGeometry(drawerW + 1.6, frontFasciaH, 4.2),
+        materials.graphite
+      );
+      frontFascia.position.set(0, frontFasciaH / 2 - 0.5, drawerD / 2 + 1.2);
+      drawerGroup.add(frontFascia);
+
+      const copperHandle = new THREE.Mesh(
+        new THREE.BoxGeometry(34, 2.4, 2.2),
+        materials.copper
+      );
+      copperHandle.position.set(0, frontFasciaH * 0.52, drawerD / 2 + 3.4);
+      drawerGroup.add(copperHandle);
+
+      // Populate Drawer with Realistic Used Sticks (stacked horizontally in high-capacity bin)
+      function createUsedStick(length, radius, seed) {
+        const stick = new THREE.Group();
+        const paperLen = length * 0.72;
+        const filterLen = length - paperLen;
+
+        const paperGeo = new THREE.CylinderGeometry(radius, radius, paperLen, 14);
+        paperGeo.rotateZ(Math.PI / 2);
+        const paperMesh = new THREE.Mesh(paperGeo, materials.stickPaper);
+        paperMesh.position.x = -filterLen / 2;
+        stick.add(paperMesh);
+
+        const bandGeo = new THREE.CylinderGeometry(radius * 1.01, radius * 1.01, 2.2, 14);
+        bandGeo.rotateZ(Math.PI / 2);
+        const bandMesh = new THREE.Mesh(bandGeo, materials.stickBand);
+        bandMesh.position.x = paperLen / 2 - 1.5;
+        stick.add(bandMesh);
+
+        const filterGeo = new THREE.CylinderGeometry(radius, radius, filterLen, 14);
+        filterGeo.rotateZ(Math.PI / 2);
+        const filterMesh = new THREE.Mesh(filterGeo, materials.stickPaper);
+        filterMesh.position.x = paperLen / 2;
+        stick.add(filterMesh);
+
+        // Darkened used tip on left end
+        const tipGeo = new THREE.CylinderGeometry(radius * 0.98, radius * 0.98, 2.8, 14);
+        tipGeo.rotateZ(Math.PI / 2);
+        const tipMesh = new THREE.Mesh(tipGeo, materials.stickUsedTip);
+        tipMesh.position.x = -paperLen / 2 - filterLen / 2 + 1.2;
+        stick.add(tipMesh);
+
+        // Slight deterministic tilt variation
+        stick.rotation.y = ((seed % 11) - 5) * 0.045;
+        stick.rotation.z = ((seed % 7) - 3) * 0.025;
+        return stick;
+      }
+
+      const usedSticksGroup = new THREE.Group();
+      drawerGroup.add(usedSticksGroup);
+
+      const stickCount = 28;
+      for (let i = 0; i < stickCount; i++) {
+        const layer = Math.floor(i / 7);
+        const idxInLayer = i % 7;
+        const stick = createUsedStick(46, 3.2, i * 17 + 3);
+        const sx = ((idxInLayer % 2 === 0 ? -1 : 1) * (14 + (idxInLayer % 3) * 6)) + ((i % 5) - 2) * 2.5;
+        const sy = dWall + 3.4 + layer * 6.4 + (idxInLayer % 2) * 0.8;
+        const sz = -14 + idxInLayer * 4.5 + ((i % 3) - 1) * 2.2;
+        stick.position.set(sx, sy, sz);
+        usedSticksGroup.add(stick);
+      }
+
+      // --- D. glo HYPER PRO+ Device in Left Slot ---
+      const gloGroup = new THREE.Group();
+      const gloX = slotDeviceX;
+      const gloZ = -slotDeviceY;
+      const gloSeatY = DIMS.height - DIMS.deckThickness - 14; // Seated firmly inside slot
+      gloGroup.position.set(gloX, gloSeatY, gloZ);
+      organizerRoot.add(gloGroup);
+
+      const gloW = 37.5;
+      const gloD = 19.5;
+      const gloH = 96;
+
+      const gloBodyShape = createRoundedRectShape(gloW, gloD, 6.2);
+      const gloBodyGeo = new THREE.ExtrudeGeometry(gloBodyShape, {
+        depth: gloH,
+        bevelEnabled: true,
+        bevelThickness: 1.2,
+        bevelSize: 1.0,
+        bevelSegments: 3,
+        curveSegments: 20
+      });
+      gloBodyGeo.rotateX(-Math.PI / 2);
+      const gloBodyMesh = new THREE.Mesh(gloBodyGeo, materials.deviceBody);
+      gloGroup.add(gloBodyMesh);
+
+      // Textured side grip panel
+      const gripPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(gloW * 0.68, gloH * 0.62, gloD + 2.3),
+        materials.deviceGrip
+      );
+      gripPanel.position.set(0, gloH * 0.48, 0);
+      gloGroup.add(gripPanel);
+
+      // Top rotating dial / cap & induction heating ring
+      const dialCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(11.5, 12.2, 5.5, 28),
+        materials.graphiteDark
+      );
+      dialCap.position.set(-3, gloH + 3.2, 0);
+      gloGroup.add(dialCap);
+
+      const copperRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.6, 0.75, 12, 28),
+        materials.copper
+      );
+      copperRing.rotation.x = Math.PI / 2;
+      copperRing.position.set(-3, gloH + 6.1, 0);
+      gloGroup.add(copperRing);
+
+      // Small EasyView display & control button on front-facing side
+      const screenBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(8.5, 12.5, 1.2),
+        materials.graphiteDark
+      );
+      screenBezel.position.set(9.5, gloH - 16, gloD / 2 + 1.1);
+      gloGroup.add(screenBezel);
+
+      const screenFace = new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 10.5, 0.8),
+        materials.screenGlass
+      );
+      screenFace.position.set(9.5, gloH - 16, gloD / 2 + 1.5);
+      gloGroup.add(screenFace);
+
+      // --- E. Stick Pack (Open Lid Showing Fresh Sticks Inside) in Right Slot ---
+      const packGroup = new THREE.Group();
+      const packX = slotPackX;
+      const packZ = -slotPackY;
+      // Deeper recess so the pack sits lower in the slot while keeping top access clear
+      const packSeatY = DIMS.height - DIMS.deckThickness - 27;
+      packGroup.position.set(packX, packSeatY, packZ);
+      organizerRoot.add(packGroup);
+
+      // Front finger-access notch collar along the front edge of the pack slot
+      const fingerNotchGeo = new THREE.BoxGeometry(22, 4.5, 2.2);
+      const fingerNotchMesh = new THREE.Mesh(fingerNotchGeo, materials.graphiteDark);
+      fingerNotchMesh.position.set(
+        packX,
+        DIMS.height - DIMS.deckThickness - 1.5,
+        packZ + 10.2
+      );
+      organizerRoot.add(fingerNotchMesh);
+
+      const packW = 50.5;
+      const packD = 17.5;
+      const packBodyH = 56;
+
+      const packBase = new THREE.Mesh(
+        new THREE.BoxGeometry(packW, packBodyH, packD),
+        materials.packOuter
+      );
+      packBase.position.set(0, packBodyH / 2, 0);
+      packGroup.add(packBase);
+
+      // Copper accent stripe on pack
+      const packAccent = new THREE.Mesh(
+        new THREE.BoxGeometry(packW + 0.4, 5.0, packD + 0.4),
+        materials.copper
+      );
+      packAccent.position.set(0, 12, 0);
+      packGroup.add(packAccent);
+
+      // Fresh sticks visible inside open top
+      const freshSticksGroup = new THREE.Group();
+      freshSticksGroup.position.set(0, packBodyH + 7.5, 0);
+      packGroup.add(freshSticksGroup);
+
+      const cols = 7;
+      const rows = 2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const st = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.8, 2.8, 19, 12),
+            materials.stickPaper
+          );
+          const sx = (c - (cols - 1) / 2) * 6.4;
+          const sz = (r - 0.5) * 6.8;
+          st.position.set(sx, (c === 2 && r === 0) ? 2.4 : 0, sz); // One stick slightly raised
+          freshSticksGroup.add(st);
+
+          const stBand = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.84, 2.84, 2.0, 12),
+            materials.stickBand
+          );
+          stBand.position.set(sx, st.position.y - 3.5, sz);
+          freshSticksGroup.add(stBand);
+        }
+      }
+
+      // Hinged open flip-top lid at rear (-z edge)
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, packBodyH, -packD / 2 + 1.2);
+      lidPivot.rotation.x = -Math.PI * 0.62; // Flipped back open
+      packGroup.add(lidPivot);
+
+      const lidH = 22;
+      const lidMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(packW, lidH, packD),
+        materials.packOuter
+      );
+      lidMesh.position.set(0, lidH / 2, packD / 2 - 1.2);
+      lidPivot.add(lidMesh);
+
+      const lidCopper = new THREE.Mesh(
+        new THREE.BoxGeometry(packW + 0.4, 4.2, packD + 0.4),
+        materials.copper
+      );
+      lidCopper.position.set(0, lidH * 0.55, packD / 2 - 1.2);
+      lidPivot.add(lidCopper);
+
+      // Register all meshes for shadows & wireframe toggle
+      registerShadowAndWireframe(organizerRoot);
+
+      // =========================================================================
+      // 7. INTERACTIVE STATE, CAMERA PRESETS & ANIMATION LOOP
+      // =========================================================================
+      const state = {
+        drawerTarget: 0,      // 0..1 normalized
+        drawerCurrent: 0,
+        explodeTarget: 0,     // 0..1 normalized
+        explodeCurrent: 0,
+        wireframe: false,
+        camPosTarget: new THREE.Vector3(155, 135, 175),
+        camLookTarget: new THREE.Vector3(0, 56, 4),
+        animatingCamera: false
+      };
+
+      const drawerSlider = document.getElementById('drawer-slider');
+      const drawerPercentLabel = document.getElementById('drawer-percent-label');
+      const liveDrawerOffset = document.getElementById('live-drawer-offset');
+      const drawerToggleBtn = document.getElementById('btn-drawer-toggle');
+      const drawerToggleLabel = document.getElementById('drawer-toggle-label');
+      const explodeToggleBtn = document.getElementById('btn-explode-toggle');
+      const cadToggleBtn = document.getElementById('btn-cad-toggle');
+      const toggleSpecsBtn = document.getElementById('btn-toggle-specs');
+      const specsContent = document.getElementById('specs-content');
+      const toastEl = document.getElementById('status-toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 1800);
+      }
+
+      function syncDrawerUI(norm) {
+        const pct = Math.round(norm * 100);
+        const mm = Math.round(norm * DIMS.drawerSlideMax);
+        drawerSlider.value = pct;
+        drawerPercentLabel.textContent = `${pct}%`;
+        liveDrawerOffset.textContent = `Выдвинут: ${mm} мм`;
+        drawerToggleLabel.textContent = norm > 0.45 ? 'Задвинуть лоток' : 'Выдвинуть лоток';
+      }
+
+      drawerSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value) / 100;
+        state.drawerTarget = val;
+        syncDrawerUI(val);
+      });
+
+      drawerToggleBtn.addEventListener('click', () => {
+        state.drawerTarget = state.drawerTarget > 0.45 ? 0 : 1;
+        syncDrawerUI(state.drawerTarget);
+        showToast(state.drawerTarget > 0 ? 'Выдвижной лоток открыт' : 'Выдвижной лоток закрыт');
+      });
+
+      explodeToggleBtn.addEventListener('click', () => {
+        state.explodeTarget = state.explodeTarget > 0.5 ? 0 : 1;
+        explodeToggleBtn.classList.toggle('bg-amber-500/20', state.explodeTarget > 0);
+        explodeToggleBtn.classList.toggle('text-amber-200', state.explodeTarget > 0);
+        explodeToggleBtn.classList.toggle('border-amber-400/35', state.explodeTarget > 0);
+        if (state.explodeTarget > 0 && state.drawerTarget < 0.7) {
+          state.drawerTarget = 0.85;
+          syncDrawerUI(state.drawerTarget);
+        }
+        showToast(state.explodeTarget > 0 ? 'Режим разборки узлов' : 'Собранный вид');
+      });
+
+      cadToggleBtn.addEventListener('click', () => {
+        state.wireframe = !state.wireframe;
+        cadToggleBtn.classList.toggle('bg-sky-500/20', state.wireframe);
+        cadToggleBtn.classList.toggle('text-sky-200', state.wireframe);
+        cadToggleBtn.classList.toggle('border-sky-400/35', state.wireframe);
+
+        organizerRoot.traverse((child) => {
+          if (child.isMesh) {
+            if (state.wireframe) {
+              child.material = wireframeMat;
+            } else if (originalMaterials.has(child.uuid)) {
+              child.material = originalMaterials.get(child.uuid);
+            }
+          }
+        });
+        showToast(state.wireframe ? 'CAD каркас включён' : 'Студийный рендер включён');
+      });
+
+      let specsCollapsed = false;
+      toggleSpecsBtn.addEventListener('click', () => {
+        specsCollapsed = !specsCollapsed;
+        specsContent.classList.toggle('hidden', specsCollapsed);
+        toggleSpecsBtn.textContent = specsCollapsed ? 'Развернуть' : 'Свернуть';
+      });
+
+      // Camera view presets
+      const camButtons = document.querySelectorAll('.cam-btn');
+      const presets = {
+        '3/4': { pos: [155, 135, 175], target: [0, 56, 4], drawer: null },
+        'top': { pos: [0, 235, 38], target: [0, 75, 0], drawer: null },
+        'front': { pos: [0, 68, 225], target: [0, 54, 10], drawer: null },
+        'open': { pos: [148, 108, 185], target: [0, 44, 18], drawer: 1 }
+      };
+
+      camButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-camera');
+          const p = presets[key];
+          if (!p) return;
+
+          camButtons.forEach((b) => {
+            b.classList.remove('bg-amber-500/20', 'text-amber-200', 'border', 'border-amber-400/35');
+            b.classList.add('text-slate-300');
+          });
+          btn.classList.remove('text-slate-300');
+          btn.classList.add('bg-amber-500/20', 'text-amber-200', 'border', 'border-amber-400/35');
+
+          state.camPosTarget.set(p.pos[0], p.pos[1], p.pos[2]);
+          state.camLookTarget.set(p.target[0], p.target[1], p.target[2]);
+          state.animatingCamera = true;
+
+          if (typeof p.drawer === 'number') {
+            state.drawerTarget = p.drawer;
+            syncDrawerUI(p.drawer);
+          }
+        });
+      });
+
+      // Stop automatic camera transition when user grabs controls
+      controls.addEventListener('start', () => {
+        state.animatingCamera = false;
+      });
+
+      // Responsive window resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      });
+
+      // Main render loop
+      function animate() {
+        requestAnimationFrame(animate);
+
+        state.drawerCurrent += (state.drawerTarget - state.drawerCurrent) * 0.12;
+        state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * 0.1;
+
+        const ex = state.explodeCurrent;
+        drawerGroup.position.z = state.drawerCurrent * DIMS.drawerSlideMax + ex * 14;
+        topDeckGroup.position.y = ex * 28;
+        gloGroup.position.y = gloSeatY + ex * 46;
+        packGroup.position.y = packSeatY + ex * 38;
+
+        if (state.animatingCamera) {
+          camera.position.lerp(state.camPosTarget, 0.08);
+          controls.target.lerp(state.camLookTarget, 0.08);
+          if (
+            camera.position.distanceTo(state.camPosTarget) < 0.6 &&
+            controls.target.distanceTo(state.camLookTarget) < 0.6
+          ) {
+            state.animatingCamera = false;
+          }
         }
 
-        const snap = await db.ref('users/' + userId).once('value');
-        if (mode === 'register') {
-            await db.ref('users/' + userId).set({ name, pass, lastSeen: new Date().toLocaleString() });
-            alert("Успех!"); toggleAuthMode(false);
-        } else {
-            const data = snap.val();
-            if (!data || data.pass !== pass) return alert("Ошибка");
-            currentUser = { id: userId, name: data.name, isAdmin: false };
-            saveAndGo();
-        }
-    }
+        controls.update();
+        renderer.render(scene, camera);
+      }
 
-    function saveAndGo() { localStorage.setItem('docflow_session', JSON.stringify(currentUser)); location.reload(); }
-
-    function showInterface() {
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('displayCurrentName').innerText = currentUser.name;
-        if(currentUser.isAdmin) {
-            document.getElementById('adminNav').style.display = 'block';
-            listenToAdminData(); listenToUsers();
-        } else {
-            listenToUserData();
-        }
-        lucide.createIcons();
-    }
-
-    // --- DATA ---
-    async function uploadDocuments() {
-        const f1 = document.getElementById('file1').files[0];
-        const f2 = document.getElementById('file2').files[0];
-        if(!f1) return alert("Нужен файл 1");
-
-        const sub = {
-            userId: currentUser.id, userName: currentUser.name,
-            title: document.getElementById('title1').value,
-            date: new Date().toLocaleDateString(),
-            timestamp: Date.now(),
-            status: 'Новый',
-            comment: document.getElementById('userComment').value,
-            fileData: await toBase64(f1), fileName: f1.name,
-            fileData2: f2 ? await toBase64(f2) : null, fileName2: f2 ? f2.name : null
-        };
-        await db.ref('submissions').push(sub);
-        alert("Отправлено!"); location.reload();
-    }
-
-    function listenToAdminData() {
-        db.ref('submissions').on('value', snap => {
-            allSubmissions = snap.val() || {};
-            renderAdminList(allSubmissions);
-            updateAnalytics(allSubmissions);
-        });
-    }
-
-    function renderAdminList(data) {
-        const list = document.getElementById('adminDocsList'); list.innerHTML = '';
-        Object.keys(data).reverse().forEach(key => {
-            const i = data[key];
-            const sClass = i.status === 'Новый' ? 'status-new' : (i.status === 'Готово' ? 'status-done' : 'status-process');
-            list.innerHTML += `
-                <div class="card">
-                    <div style="display:flex; justify-content:space-between;">
-                        <b>${i.userName}</b> <span class="badge ${sClass}">${i.status}</span>
-                    </div>
-                    <div style="font-size:12px; margin:10px 0;">${i.title}</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:10px;">
-                        <button class="btn btn-sm btn-outline" onclick="download('${i.fileData}','${i.fileName}')">Док 1</button>
-                        ${i.fileData2 ? `<button class="btn btn-sm btn-outline" onclick="download('${i.fileData2}','${i.fileName2}')">Док 2</button>` : ''}
-                    </div>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                        <button class="btn btn-sm" onclick="openChat('${key}','${i.title}')">Чат</button>
-                        <select onchange="updateStatus('${key}', this.value)" style="width:110px; margin:0; font-size:12px; padding:5px;">
-                            <option ${i.status === 'Новый' ? 'selected' : ''}>Новый</option>
-                            <option ${i.status === 'В работе' ? 'selected' : ''}>В работе</option>
-                            <option ${i.status === 'Готово' ? 'selected' : ''}>Готово</option>
-                        </select>
-                        <button class="btn btn-sm btn-outline" onclick="openReplyModal('${i.userId}','${i.userName}')">Ответ</button>
-                        <button class="btn btn-sm" style="background:var(--error)" onclick="deleteSubmission('${key}')">❌</button>
-                    </div>
-                </div>`;
-        });
-        lucide.createIcons();
-    }
-
-    function listenToUserData() {
-        db.ref('submissions').on('value', snap => {
-            const list = document.getElementById('receivedList');
-            const data = snap.val() || {};
-            let html = '';
-            Object.keys(data).reverse().forEach(key => {
-                const i = data[key];
-                if(i.userId === currentUser.id) {
-                    const sClass = i.status === 'Новый' ? 'status-new' : (i.status === 'Готово' ? 'status-done' : 'status-process');
-                    html += `<div class="card">
-                        <div style="display:flex; justify-content:space-between;"><b>${i.title}</b> <span class="badge ${sClass}">${i.status}</span></div>
-                        <div style="margin-top:10px; display:flex; gap:10px;">
-                            <button class="btn btn-sm" onclick="openChat('${key}','${i.title}')">Чат</button>
-                            <button class="btn btn-sm btn-outline" onclick="download('${i.fileData}','${i.fileName}')">Файл</button>
-                        </div>
-                    </div>`;
-                }
-            });
-            list.innerHTML = html || 'Нет заявок';
-            lucide.createIcons();
-        });
-    }
-
-    // --- ЧАТ ---
-    function openChat(key, title) {
-        currentChatKey = key;
-        document.getElementById('chatTitle').innerText = title;
-        document.getElementById('chatOverlay').style.display = 'flex';
-        db.ref('chats/' + key).on('value', snap => {
-            const msgs = snap.val() || {};
-            const container = document.getElementById('chatMessages');
-            container.innerHTML = '';
-            Object.values(msgs).forEach(m => {
-                container.innerHTML += `<div class="msg ${m.senderId === currentUser.id ? 'me' : 'them'}">${m.text}</div>`;
-            });
-            container.scrollTop = container.scrollHeight;
-        });
-    }
-
-    async function sendChatMessage() {
-        const input = document.getElementById('chatInput');
-        if(!input.value) return;
-        await db.ref('chats/' + currentChatKey).push({ senderId: currentUser.id, text: input.value });
-        input.value = '';
-    }
-
-    function closeChat() { document.getElementById('chatOverlay').style.display = 'none'; }
-
-    // --- UTILS ---
-    const toBase64 = file => new Promise((res, rej) => {
-        const reader = new FileReader(); reader.readAsDataURL(file);
-        reader.onload = () => res(reader.result);
-    });
-    function download(d, n) { const a = document.createElement("a"); a.href = d; a.download = n; a.click(); }
-    function logout() { localStorage.removeItem('docflow_session'); location.reload(); }
-    function updateStatus(key, s) { db.ref('submissions/' + key).update({ status: s }); }
-    async function deleteSubmission(k) { if(confirm("Удалить?")) await db.ref('submissions/' + k).remove(); }
-    
-    // Аналитика
-    function updateAnalytics(data) {
-        const stats = { total: 0, done: 0, days: {} };
-        Object.values(data).forEach(i => {
-            stats.total++; if(i.status === 'Готово') stats.done++;
-            stats.days[i.date] = (stats.days[i.date] || 0) + 1;
-        });
-        document.getElementById('statsCard').innerHTML = `Всего: ${stats.total}<br>Готово: ${stats.done}`;
-        const ctx = document.getElementById('mainChart').getContext('2d');
-        if(window.myChart) window.myChart.destroy();
-        window.myChart = new Chart(ctx, {
-            type: 'line',
-            data: { labels: Object.keys(stats.days), datasets: [{ label: 'Заявки', data: Object.values(stats.days), borderColor: '#6366f1' }] },
-            options: { responsive: true, maintainAspectRatio: false }
-        });
-    }
-
-    let targetId = null;
-    function openReplyModal(id, name) { targetId = id; document.getElementById('adminModal').classList.remove('hidden'); }
-    function closeModal() { document.getElementById('adminModal').classList.add('hidden'); }
-</script>
-
+      animate();
+    })();
+  </script>
 </body>
 </html>
